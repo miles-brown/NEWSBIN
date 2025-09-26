@@ -1,0 +1,30 @@
+[
+  {
+    "id": "breaking-001",
+    "text": "BREAKING: Global Climate Summit reaches historic agreement on 50% carbon reduction by 2034",
+    "timestamp": "2024-09-26T10:30:00Z",
+    "priority": 1,
+    "category": "International"
+  },
+  {
+    "id": "breaking-002", 
+    "text": "LIVE: Federal Reserve maintains interest rates at 5.25-5.50% amid economic uncertainty",
+    "timestamp": "2024-09-26T06:45:00Z",
+    "priority": 2,
+    "category": "Business"
+  },
+  {
+    "id": "breaking-003",
+    "text": "UPDATE: Downtown Tech Innovation Hub opens, creating 5,000 new jobs in the region",
+    "timestamp": "2024-09-26T08:15:00Z",
+    "priority": 3,
+    "category": "Local"
+  },
+  {
+    "id": "breaking-004",
+    "text": "DEVELOPING: Quantum computing breakthrough promises revolutionary applications within 5-7 years",
+    "timestamp": "2024-09-25T14:20:00Z",
+    "priority": 4,
+    "category": "Technology"
+  }
+]

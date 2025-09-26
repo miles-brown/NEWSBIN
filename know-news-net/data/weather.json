@@ -1,0 +1,35 @@
+[
+  {
+    "temperature": "72°F",
+    "condition": "Partly Cloudy",
+    "location": "Global",
+    "humidity": "65%",
+    "wind_speed": "8 mph",
+    "visibility": "10 miles",
+    "uv_index": "6",
+    "forecast": [
+      {
+        "day": "Today",
+        "high": "75°F",
+        "low": "58°F",
+        "condition": "Partly Cloudy",
+        "icon": "partly-cloudy"
+      },
+      {
+        "day": "Tomorrow",
+        "high": "78°F", 
+        "low": "61°F",
+        "condition": "Sunny",
+        "icon": "sunny"
+      },
+      {
+        "day": "Friday",
+        "high": "73°F",
+        "low": "55°F",
+        "condition": "Light Rain",
+        "icon": "light-rain"
+      }
+    ],
+    "last_updated": "2024-09-26T12:00:00Z"
+  }
+]

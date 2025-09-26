@@ -1,0 +1,46 @@
+[
+  {
+    "id": "ad-001",
+    "title": "Metropolitan University - Fall Enrollment Open",
+    "image_url": "/static/images/ads/university-ad.jpg",
+    "image_alt": "Students walking on a modern university campus with text 'Fall Enrollment Now Open'",
+    "link_url": "https://www.metuniversity.edu/enroll",
+    "placement": "header",
+    "size": "728x90",
+    "category": "Education",
+    "active": true
+  },
+  {
+    "id": "ad-002",
+    "title": "GreenTech Solutions - Sustainable Energy",
+    "image_url": "/static/images/ads/greentech-ad.jpg",
+    "image_alt": "Solar panels and wind turbines with text 'Sustainable Energy Solutions for Your Business'",
+    "link_url": "https://www.greentechsolutions.com",
+    "placement": "sidebar",
+    "size": "300x250",
+    "category": "Technology",
+    "active": true
+  },
+  {
+    "id": "ad-003",
+    "title": "City Bank - Business Loans",
+    "image_url": "/static/images/ads/bank-ad.jpg",
+    "image_alt": "Professional business meeting with text 'Grow Your Business with City Bank'",
+    "link_url": "https://www.citybank.com/business",
+    "placement": "sidebar",
+    "size": "300x250",
+    "category": "Finance",
+    "active": true
+  },
+  {
+    "id": "ad-004",
+    "title": "Local Health Network - Wellness Programs",
+    "image_url": "/static/images/ads/health-ad.jpg",
+    "image_alt": "Diverse group of people exercising with text 'Your Health, Our Priority'",
+    "link_url": "https://www.localhealthnetwork.org",
+    "placement": "content",
+    "size": "728x90",
+    "category": "Healthcare",
+    "active": true
+  }
+]

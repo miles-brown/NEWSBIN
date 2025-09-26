@@ -1,0 +1,860 @@
+{% extends "base.html" %}
+
+{% block title %}{{ article.title }} - Know News Net{% endblock %}
+
+{% block description %}{{ article.summary }}{% endblock %}
+
+{% block extra_head %}
+<meta property="og:title" content="{{ article.title }}">
+<meta property="og:description" content="{{ article.summary }}">
+<meta property="og:image" content="{{ article.image_url }}">
+<meta property="og:type" content="article">
+<meta property="article:author" content="{{ article.author }}">
+<meta property="article:published_time" content="{{ article.date }}">
+<meta property="article:section" content="{{ article.category }}">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "{{ article.title }}",
+  "description": "{{ article.summary }}",
+  "image": "{{ article.image_url }}",
+  "author": {
+    "@type": "Person",
+    "name": "{{ article.author }}"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Know News Net",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "/static/images/logo.png"
+    }
+  },
+  "datePublished": "{{ article.date }}",
+  "articleSection": "{{ article.category }}",
+  "wordCount": "{{ article.content.split()|length }}"
+}
+</script>
+
+<style>
+.article-page {
+    padding: 2rem 0;
+    background: var(--light-gray);
+}
+
+.article-container {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.article-main {
+    background: var(--white);
+    border-radius: 8px;
+    box-shadow: var(--shadow-light);
+    overflow: hidden;
+}
+
+.article-header {
+    padding: 2rem;
+    border-bottom: 1px solid var(--light-gray);
+}
+
+.article-meta {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.article-category {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--white);
+}
+
+.article-category.local { background: var(--local-color); }
+.article-category.international { background: var(--international-color); }
+.article-category.politics { background: var(--politics-color); }
+.article-category.business { background: var(--business-color); }
+.article-category.technology { background: var(--technology-color); }
+.article-category.sports { background: var(--sports-color); }
+
+.article-timestamp {
+    color: var(--medium-gray);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.article-read-time {
+    color: var(--medium-gray);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.breaking-badge {
+    background: var(--breaking-red);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    animation: pulse 2s infinite;
+}
+
+.article-title {
+    font-family: var(--font-headlines);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-dark);
+    margin-bottom: 1rem;
+}
+
+.article-summary {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--medium-gray);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.article-byline {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.author-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--medium-gray);
+    font-size: 0.875rem;
+}
+
+.article-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--medium-gray);
+    border-radius: 4px;
+    background: var(--white);
+    color: var(--medium-gray);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: var(--transition-fast);
+}
+
+.action-btn:hover {
+    border-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.action-btn.listen-btn {
+    background: var(--live-green);
+    color: var(--white);
+    border-color: var(--live-green);
+}
+
+.action-btn.listen-btn:hover {
+    background: var(--accent-red);
+    border-color: var(--accent-red);
+}
+
+.article-image-container {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.article-image {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+}
+
+.image-caption {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+    color: var(--white);
+    padding: 2rem 1rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.image-source {
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+}
+
+.article-content {
+    padding: 2rem;
+}
+
+.article-text {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: var(--text-dark);
+}
+
+.article-text p {
+    margin-bottom: 1.5rem;
+}
+
+.article-text p:last-child {
+    margin-bottom: 0;
+}
+
+.article-tags {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--light-gray);
+    background: var(--light-gray);
+}
+
+.tags-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--medium-gray);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag {
+    padding: 0.25rem 0.75rem;
+    background: var(--white);
+    color: var(--primary-blue);
+    border: 1px solid var(--primary-blue);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--transition-fast);
+}
+
+.tag:hover {
+    background: var(--primary-blue);
+    color: var(--white);
+}
+
+.article-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.sidebar-section {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow-light);
+}
+
+.sidebar-title {
+    font-family: var(--font-headlines);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--primary-blue);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--light-gray);
+    padding-bottom: 0.5rem;
+}
+
+.related-articles {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.related-article {
+    display: flex;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--light-gray);
+    text-decoration: none;
+    color: var(--text-dark);
+    transition: var(--transition-fast);
+}
+
+.related-article:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.related-article:hover {
+    color: var(--primary-blue);
+}
+
+.related-image {
+    width: 80px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.related-content {
+    flex: 1;
+}
+
+.related-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin-bottom: 0.5rem;
+}
+
+.related-meta {
+    font-size: 0.75rem;
+    color: var(--medium-gray);
+}
+
+.accessibility-controls {
+    position: sticky;
+    top: 100px;
+    background: var(--primary-blue);
+    color: var(--white);
+    border-radius: 8px;
+    padding: 1rem;
+}
+
+.accessibility-controls h3 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.control-group {
+    margin-bottom: 1rem;
+}
+
+.control-group:last-child {
+    margin-bottom: 0;
+}
+
+.control-label {
+    display: block;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.control-input {
+    width: 100%;
+    padding: 0.5rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+}
+
+.control-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: var(--white);
+    color: var(--primary-blue);
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.control-btn:hover {
+    background: var(--light-gray);
+}
+
+.control-btn.active {
+    background: var(--accent-red);
+    color: var(--white);
+}
+
+@media (max-width: 1024px) {
+    .article-container {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .article-sidebar {
+        order: -1;
+    }
+    
+    .accessibility-controls {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .article-header {
+        padding: 1.5rem;
+    }
+    
+    .article-title {
+        font-size: 1.75rem;
+    }
+    
+    .article-summary {
+        font-size: 1.125rem;
+    }
+    
+    .article-content {
+        padding: 1.5rem;
+    }
+    
+    .article-text {
+        font-size: 1rem;
+    }
+    
+    .article-actions {
+        justify-content: center;
+    }
+    
+    .sidebar-section {
+        padding: 1rem;
+    }
+}
+
+/* High contrast mode */
+@media (prefers-contrast: high) {
+    .article-main {
+        border: 2px solid var(--text-dark);
+    }
+    
+    .article-category {
+        border: 2px solid var(--white);
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .breaking-badge {
+        animation: none;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<article class="article-page">
+    <div class="article-container">
+        <main class="article-main" role="main">
+            <header class="article-header">
+                <div class="article-meta">
+                    <span class="article-category {{ article.category|lower }}">{{ article.category }}</span>
+                    {% if article.breaking %}
+                    <span class="breaking-badge" role="status" aria-live="polite">Breaking News</span>
+                    {% endif %}
+                    <time class="article-timestamp" datetime="{{ article.date }}">
+                        <i class="fas fa-clock" aria-hidden="true"></i>
+                        {{ article.time_ago }}
+                    </time>
+                    <span class="article-read-time">
+                        <i class="fas fa-book-open" aria-hidden="true"></i>
+                        {{ article.read_time }}
+                    </span>
+                </div>
+                
+                <h1 class="article-title">{{ article.title }}</h1>
+                
+                <p class="article-summary">{{ article.summary }}</p>
+                
+                <div class="article-byline">
+                    <div class="author-info">
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <span>By <strong>{{ article.author }}</strong></span>
+                    </div>
+                </div>
+                
+                <div class="article-actions">
+                    {% if article.audio_url %}
+                    <button class="action-btn listen-btn" id="listen-btn" aria-label="Listen to article">
+                        <i class="fas fa-play" aria-hidden="true"></i>
+                        <span>Listen to Article</span>
+                    </button>
+                    {% endif %}
+                    
+                    <button class="action-btn" id="share-btn" aria-label="Share article">
+                        <i class="fas fa-share-alt" aria-hidden="true"></i>
+                        <span>Share</span>
+                    </button>
+                    
+                    <button class="action-btn" id="print-btn" aria-label="Print article">
+                        <i class="fas fa-print" aria-hidden="true"></i>
+                        <span>Print</span>
+                    </button>
+                    
+                    <button class="action-btn" id="bookmark-btn" aria-label="Bookmark article">
+                        <i class="fas fa-bookmark" aria-hidden="true"></i>
+                        <span>Save</span>
+                    </button>
+                </div>
+            </header>
+            
+            {% if article.image_url %}
+            <figure class="article-image-container">
+                <img src="{{ article.image_url }}" 
+                     alt="{{ article.image_alt }}" 
+                     class="article-image"
+                     loading="lazy">
+                <figcaption class="image-caption">
+                    {{ article.image_caption }}
+                    <div class="image-source">{{ article.image_source }}</div>
+                </figcaption>
+            </figure>
+            {% endif %}
+            
+            <div class="article-content">
+                <div class="article-text" id="article-text">
+                    {% for paragraph in article.content.split('\n\n') %}
+                        <p>{{ paragraph }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            {% if article.tags %}
+            <footer class="article-tags">
+                <h3 class="tags-title">Related Topics</h3>
+                <div class="tag-list">
+                    {% for tag in article.tags %}
+                    <a href="/search?q={{ tag }}" class="tag">{{ tag }}</a>
+                    {% endfor %}
+                </div>
+            </footer>
+            {% endif %}
+        </main>
+        
+        <aside class="article-sidebar" role="complementary">
+            <!-- Accessibility Controls -->
+            <section class="accessibility-controls" aria-labelledby="accessibility-title">
+                <h3 id="accessibility-title">
+                    <i class="fas fa-universal-access" aria-hidden="true"></i>
+                    Accessibility
+                </h3>
+                
+                <div class="control-group">
+                    <label for="font-size" class="control-label">Text Size</label>
+                    <input type="range" id="font-size" class="control-input" 
+                           min="14" max="24" value="18" 
+                           aria-label="Adjust text size">
+                </div>
+                
+                <div class="control-group">
+                    <button class="control-btn" id="high-contrast-btn" 
+                            aria-label="Toggle high contrast mode">
+                        <i class="fas fa-adjust" aria-hidden="true"></i>
+                        High Contrast
+                    </button>
+                </div>
+                
+                <div class="control-group">
+                    <button class="control-btn" id="focus-mode-btn" 
+                            aria-label="Toggle focus reading mode">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                        Focus Mode
+                    </button>
+                </div>
+            </section>
+            
+            <!-- Advertisement -->
+            {% if ads and ads|length > 1 %}
+            <section class="sidebar-section" aria-labelledby="ad-title">
+                <h3 id="ad-title" class="sr-only">Advertisement</h3>
+                <div class="ad-banner sidebar-ad-banner">
+                    <img src="{{ ads[1].image_url }}" 
+                         alt="{{ ads[1].image_alt }}" 
+                         class="ad-image">
+                    <span class="ad-label">Advertisement</span>
+                </div>
+            </section>
+            {% endif %}
+            
+            <!-- Related Articles -->
+            {% if related_articles %}
+            <section class="sidebar-section" aria-labelledby="related-title">
+                <h3 id="related-title" class="sidebar-title">
+                    <i class="fas fa-newspaper" aria-hidden="true"></i>
+                    Related Articles
+                </h3>
+                <div class="related-articles">
+                    {% for related in related_articles %}
+                    <a href="{{ url_for('article_detail', article_id=related.id) }}" 
+                       class="related-article">
+                        <img src="{{ related.image_url or '/static/images/placeholder-news.jpg' }}" 
+                             alt="{{ related.image_alt or 'Article thumbnail' }}" 
+                             class="related-image"
+                             loading="lazy">
+                        <div class="related-content">
+                            <h4 class="related-title">{{ related.title }}</h4>
+                            <div class="related-meta">
+                                {{ related.category }} • {{ related.time_ago }}
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+            
+            <!-- Weather Widget -->
+            <section class="sidebar-section weather-widget-sidebar" aria-labelledby="weather-title">
+                <h3 id="weather-title" class="sidebar-title">
+                    <i class="fas fa-cloud-sun" aria-hidden="true"></i>
+                    Weather
+                </h3>
+                <div class="weather-content">
+                    <div class="current-weather">
+                        <div class="weather-temp">{{ weather.temperature }}</div>
+                        <div class="weather-condition">{{ weather.condition }}</div>
+                        <div class="weather-location">{{ weather.location }}</div>
+                    </div>
+                    <a href="{{ url_for('weather_page') }}" class="weather-link">
+                        View Full Forecast <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </section>
+        </aside>
+    </div>
+    
+    <!-- Audio Player (Hidden) -->
+    {% if article.audio_url %}
+    <audio id="article-audio" preload="none">
+        <source src="{{ article.audio_url }}" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+    {% endif %}
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Audio playback functionality
+    const listenBtn = document.getElementById('listen-btn');
+    const audio = document.getElementById('article-audio');
+    let isPlaying = false;
+    
+    if (listenBtn && audio) {
+        listenBtn.addEventListener('click', function() {
+            if (!isPlaying) {
+                audio.play();
+                listenBtn.innerHTML = '<i class="fas fa-pause" aria-hidden="true"></i><span>Pause Article</span>';
+                listenBtn.setAttribute('aria-label', 'Pause article');
+                isPlaying = true;
+            } else {
+                audio.pause();
+                listenBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i><span>Listen to Article</span>';
+                listenBtn.setAttribute('aria-label', 'Listen to article');
+                isPlaying = false;
+            }
+        });
+        
+        audio.addEventListener('ended', function() {
+            listenBtn.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i><span>Listen to Article</span>';
+            listenBtn.setAttribute('aria-label', 'Listen to article');
+            isPlaying = false;
+        });
+    }
+    
+    // Accessibility controls
+    const fontSizeSlider = document.getElementById('font-size');
+    const articleText = document.getElementById('article-text');
+    const highContrastBtn = document.getElementById('high-contrast-btn');
+    const focusModeBtn = document.getElementById('focus-mode-btn');
+    
+    // Font size adjustment
+    if (fontSizeSlider && articleText) {
+        fontSizeSlider.addEventListener('input', function() {
+            const fontSize = this.value + 'px';
+            articleText.style.fontSize = fontSize;
+            localStorage.setItem('article-font-size', fontSize);
+        });
+        
+        // Load saved font size
+        const savedFontSize = localStorage.getItem('article-font-size');
+        if (savedFontSize) {
+            articleText.style.fontSize = savedFontSize;
+            fontSizeSlider.value = parseInt(savedFontSize);
+        }
+    }
+    
+    // High contrast mode
+    if (highContrastBtn) {
+        highContrastBtn.addEventListener('click', function() {
+            document.body.classList.toggle('high-contrast');
+            this.classList.toggle('active');
+            
+            const isActive = this.classList.contains('active');
+            localStorage.setItem('high-contrast', isActive);
+            
+            if (isActive) {
+                this.setAttribute('aria-label', 'Disable high contrast mode');
+            } else {
+                this.setAttribute('aria-label', 'Enable high contrast mode');
+            }
+        });
+        
+        // Load saved high contrast preference
+        if (localStorage.getItem('high-contrast') === 'true') {
+            document.body.classList.add('high-contrast');
+            highContrastBtn.classList.add('active');
+            highContrastBtn.setAttribute('aria-label', 'Disable high contrast mode');
+        }
+    }
+    
+    // Focus mode
+    if (focusModeBtn) {
+        focusModeBtn.addEventListener('click', function() {
+            document.body.classList.toggle('focus-mode');
+            this.classList.toggle('active');
+            
+            const isActive = this.classList.contains('active');
+            localStorage.setItem('focus-mode', isActive);
+            
+            if (isActive) {
+                this.setAttribute('aria-label', 'Disable focus reading mode');
+            } else {
+                this.setAttribute('aria-label', 'Enable focus reading mode');
+            }
+        });
+        
+        // Load saved focus mode preference
+        if (localStorage.getItem('focus-mode') === 'true') {
+            document.body.classList.add('focus-mode');
+            focusModeBtn.classList.add('active');
+            focusModeBtn.setAttribute('aria-label', 'Disable focus reading mode');
+        }
+    }
+    
+    // Share functionality
+    const shareBtn = document.getElementById('share-btn');
+    if (shareBtn) {
+        shareBtn.addEventListener('click', function() {
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(window.location.href).then(function() {
+                    alert('Article link copied to clipboard!');
+                });
+            }
+        });
+    }
+    
+    // Print functionality
+    const printBtn = document.getElementById('print-btn');
+    if (printBtn) {
+        printBtn.addEventListener('click', function() {
+            window.print();
+        });
+    }
+    
+    // Bookmark functionality
+    const bookmarkBtn = document.getElementById('bookmark-btn');
+    if (bookmarkBtn) {
+        bookmarkBtn.addEventListener('click', function() {
+            const articleId = '{{ article.id }}';
+            let bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+            
+            if (bookmarks.includes(articleId)) {
+                bookmarks = bookmarks.filter(id => id !== articleId);
+                this.innerHTML = '<i class="fas fa-bookmark" aria-hidden="true"></i><span>Save</span>';
+                this.setAttribute('aria-label', 'Bookmark article');
+                alert('Article removed from bookmarks');
+            } else {
+                bookmarks.push(articleId);
+                this.innerHTML = '<i class="fas fa-bookmark-solid" aria-hidden="true"></i><span>Saved</span>';
+                this.setAttribute('aria-label', 'Remove bookmark');
+                alert('Article bookmarked!');
+            }
+            
+            localStorage.setItem('bookmarks', JSON.stringify(bookmarks));
+        });
+        
+        // Check if article is already bookmarked
+        const bookmarks = JSON.parse(localStorage.getItem('bookmarks') || '[]');
+        if (bookmarks.includes('{{ article.id }}')) {
+            bookmarkBtn.innerHTML = '<i class="fas fa-bookmark-solid" aria-hidden="true"></i><span>Saved</span>';
+            bookmarkBtn.setAttribute('aria-label', 'Remove bookmark');
+        }
+    }
+});
+
+// Add CSS for accessibility modes
+const accessibilityStyles = document.createElement('style');
+accessibilityStyles.textContent = `
+    .high-contrast {
+        filter: contrast(150%) brightness(150%);
+    }
+    
+    .focus-mode .article-sidebar,
+    .focus-mode .breaking-news-ticker,
+    .focus-mode .main-navigation {
+        opacity: 0.3;
+        transition: opacity 0.3s ease;
+    }
+    
+    .focus-mode .article-sidebar:hover,
+    .focus-mode .breaking-news-ticker:hover,
+    .focus-mode .main-navigation:hover {
+        opacity: 1;
+    }
+    
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+`;
+document.head.appendChild(accessibilityStyles);
+</script>
+{% endblock %}
